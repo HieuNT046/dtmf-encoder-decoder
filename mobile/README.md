@@ -1,46 +1,46 @@
 # DTMF Mobile App (Flutter)
 
-Chua chay `flutter create` trong thu muc nay (moi trong nay chi co skeleton
-`lib/dtmf/dtmf_core.dart`). Nguoi phu trach mobile can:
+Chưa chạy `flutter create` trong thư mục này (mới chỉ có skeleton
+`lib/dtmf/dtmf_core.dart`). Người phụ trách mobile cần:
 
-## 1. Khoi tao project Flutter
+## 1. Khởi tạo project Flutter
 
 ```bash
 cd mobile
 flutter create . --project-name dtmf_mobile
 ```
 
-Lenh nay se tu sinh `pubspec.yaml`, `android/`, `ios/`, `lib/main.dart`, ...
-ma khong xoa `lib/dtmf/dtmf_core.dart` da co san (Flutter chi bo sung file
-con thieu).
+Lệnh này sẽ tự sinh `pubspec.yaml`, `android/`, `ios/`, `lib/main.dart`, ...
+mà không xóa `lib/dtmf/dtmf_core.dart` đã có sẵn (Flutter chỉ bổ sung file
+còn thiếu).
 
-## 2. Package can them vao `pubspec.yaml`
+## 2. Package cần thêm vào `pubspec.yaml`
 
-| Muc dich | Package goi y |
+| Mục đích | Package gợi ý |
 |---|---|
-| Ghi am tu microphone | `record` hoac `flutter_sound` |
-| Phat am thanh (tone da encode) | `audioplayers` hoac `just_audio` |
-| Doc/ghi file WAV | `flutter_sound` (co ho tro PCM/WAV) |
+| Ghi âm từ microphone | `record` hoặc `flutter_sound` |
+| Phát âm thanh (tone đã encode) | `audioplayers` hoặc `just_audio` |
+| Đọc/ghi file WAV | `flutter_sound` (có hỗ trợ PCM/WAV) |
 
-## 3. Cau truc de xuat
+## 3. Cấu trúc đề xuất
 
 ```
 mobile/
 ├── lib/
-│   ├── main.dart              # entry point, dieu huong 2 man hinh Encode/Decode
+│   ├── main.dart              # entry point, điều hướng 2 màn hình Encode/Decode
 │   ├── dtmf/
-│   │   └── dtmf_core.dart     # port thuat toan tu desktop/dtmf_core.py (DA CO SKELETON)
+│   │   └── dtmf_core.dart     # port thuật toán từ desktop/dtmf_core.py (ĐÃ CÓ SKELETON)
 │   └── screens/
-│       ├── encode_screen.dart # nhap chuoi -> encode() -> phat am thanh/luu file
-│       └── decode_screen.dart # ghi am/chon file -> decode() -> hien thi ket qua
+│       ├── encode_screen.dart # nhập chuỗi -> encode() -> phát âm thanh/lưu file
+│       └── decode_screen.dart # ghi âm/chọn file -> decode() -> hiển thị kết quả
 ```
 
-## 4. Viec can lam (TODO)
+## 4. Việc cần làm (TODO)
 
 1. Port `encode()`, `goertzel()`, `decode()` trong `lib/dtmf/dtmf_core.dart`
-   theo dung cong thuc tai [`../core/SPEC.md`](../core/SPEC.md) va doi chieu
-   ket qua voi ban Python tham chieu tai
-   [`../desktop/dtmf_core.py`](../desktop/dtmf_core.py) (cung input phai ra
-   cung ket qua).
-2. Xay 2 man hinh Encode/Decode nhu cau truc de xuat o tren.
-3. (Tuy chon) Test tren ca Android va iOS neu co thiet bi/simulator.
+   theo đúng công thức tại [`../core/SPEC.md`](../core/SPEC.md) và đối chiếu
+   kết quả với bản Python tham chiếu tại
+   [`../desktop/dtmf_core.py`](../desktop/dtmf_core.py) (cùng input phải ra
+   cùng kết quả).
+2. Xây 2 màn hình Encode/Decode như cấu trúc đề xuất ở trên.
+3. (Tùy chọn) Test trên cả Android và iOS nếu có thiết bị/simulator.

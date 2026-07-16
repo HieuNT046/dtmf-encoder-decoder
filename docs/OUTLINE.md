@@ -1,31 +1,31 @@
-# Dan y bao cao / slide - DTMF Encoder/Decoder
+# Dàn ý báo cáo / slide — DTMF Encoder/Decoder
 
-1. **Dat van de**
-   - DTMF la gi, ung dung thuc te (dien thoai ban phim, IVR, ...).
-   - Muc tieu bai tap: cai dat encode/decode DTMF tren desktop va mobile.
+1. **Đặt vấn đề**
+   - DTMF là gì, ứng dụng thực tế (điện thoại bàn phím, IVR, ...).
+   - Mục tiêu bài tập: cài đặt encode/decode DTMF trên desktop và mobile.
 
-2. **Co so ly thuyet**
-   - Bang tan so DTMF (4x4), cong thuc dual-tone.
-   - Thuat toan Goertzel: vi sao chon thay vi FFT toan dai (xem
-     [`../core/SPEC.md`](../core/SPEC.md) muc 3).
-   - Tham so thoi gian (tone_duration, silence_duration, sample_rate) va anh
-     huong cua chung.
+2. **Cơ sở lý thuyết**
+   - Bảng tần số DTMF (4x4), công thức dual-tone.
+   - Thuật toán Goertzel: vì sao chọn thay vì FFT toàn dải (xem
+     [`../core/SPEC.md`](../core/SPEC.md) mục 3).
+   - Tham số thời gian (tone_duration, silence_duration, sample_rate) và ảnh
+     hưởng của chúng.
 
-3. **Thiet ke he thong**
-   - Kien truc chung: core DSP dung chung (`desktop/dtmf_core.py`), Desktop
+3. **Thiết kế hệ thống**
+   - Kiến trúc chung: core DSP dùng chung (`desktop/dtmf_core.py`), Desktop
      app (GUI), Mobile app (Flutter).
-   - So do luong du lieu: nhap ky tu -> encode -> tin hieu am thanh -> (kenh
-     truyen/nhieu) -> decode -> ky tu.
+   - Sơ đồ luồng dữ liệu: nhập ký tự -> encode -> tín hiệu âm thanh -> (kênh
+     truyền/nhiễu) -> decode -> ký tự.
 
-4. **Ket qua thuc nghiem** (dua vao `experiments/`)
-   - Do chinh xac decode theo cac muc SNR khac nhau (bang/bieu do).
-   - Anh huong cua tone_duration/silence_duration (neu co thu nghiem).
-   - So sanh ket qua giua ban Desktop va Mobile (neu ca hai da hoan thanh).
+4. **Kết quả thực nghiệm** (dựa vào `experiments/`)
+   - Độ chính xác decode theo các mức SNR khác nhau (bảng/biểu đồ).
+   - Ảnh hưởng của tone_duration/silence_duration (nếu có thử nghiệm).
+   - So sánh kết quả giữa bản Desktop và Mobile (nếu cả hai đã hoàn thành).
 
-5. **Ket luan**
-   - Uu/nhuoc diem cua phuong phap Goertzel.
-   - Huong phat trien them (vd loc nhieu truoc khi decode, ho tro truyen qua
-     kenh thoai that/VoIP).
+5. **Kết luận**
+   - Ưu/nhược điểm của phương pháp Goertzel.
+   - Hướng phát triển thêm (vd lọc nhiễu trước khi decode, hỗ trợ truyền qua
+     kênh thoại thật/VoIP).
 
-6. **Phan cong thanh vien**
-   - Ghi ro ai lam phan nao: core/, desktop/, mobile/, experiments/, docs/.
+6. **Phân công thành viên**
+   - Ghi rõ ai làm phần nào: core/, desktop/, mobile/, experiments/, docs/.
