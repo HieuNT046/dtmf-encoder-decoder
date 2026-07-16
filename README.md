@@ -44,6 +44,35 @@ dùng Goertzel thay vì FFT toàn dải.
   accuracy theo SNR.
 - [`docs/OUTLINE.md`](docs/OUTLINE.md) — dàn ý báo cáo/slide nhóm.
 
+## Quy trình làm việc nhóm (Git workflow)
+
+Branch `main` được bảo vệ: **không push thẳng lên `main`**, mọi thay đổi
+phải qua branch riêng + Pull Request.
+
+1. Tạo branch mới từ `main` cho phần việc của mình:
+
+   ```bash
+   git checkout main && git pull
+   git checkout -b feature/ten-tinh-nang   # vd: feature/desktop-gui
+   ```
+
+2. Code, commit, rồi push branch lên GitHub:
+
+   ```bash
+   git push origin feature/ten-tinh-nang
+   ```
+
+3. Lên GitHub tạo **Pull Request** vào `main`, đợi ít nhất **1 thành viên
+   review/approve** rồi mới bấm Merge.
+
+Quy tắc trên `main`:
+- ❌ Không push trực tiếp (phải qua Pull Request)
+- ❌ Không force push
+- ❌ Không xóa branch `main`
+
+Gợi ý đặt tên branch: `feature/<phần-việc>` (tính năng mới),
+`fix/<lỗi>` (sửa lỗi), `docs/<tài-liệu>` (báo cáo/tài liệu).
+
 ## Phân công gợi ý
 
 | Phần | Thư mục | Trạng thái |
