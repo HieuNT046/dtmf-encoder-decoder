@@ -1,0 +1,7 @@
+numpy
+
+# Tuy chon, can khi lam:
+# - doc/ghi file WAV that (thay vi chi lam viec voi numpy array trong RAM)
+#   scipy
+# - ghi am truc tiep tu microphone trong dtmf_app.py
+#   sounddevice

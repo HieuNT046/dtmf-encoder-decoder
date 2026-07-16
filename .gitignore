@@ -1,0 +1,13 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Du lieu thu nghiem sinh ra
+experiments/data/
+experiments/plots/
+
+# Flutter/Dart (se can khi chay flutter create)
+mobile/.dart_tool/
+mobile/build/
+mobile/.flutter-plugins*
