@@ -1,56 +1,56 @@
 # dtmf-encoder-decoder
 
-DTMF (Dual-Tone Multi-Frequency) encode/decode — bai tap nhom mon Xu ly tin
-hieu so. Trien khai tren Desktop (Python) va Mobile (Flutter), dung chung
-mot thuat toan cot loi (Goertzel).
+DTMF (Dual-Tone Multi-Frequency) encode/decode — bài tập nhóm môn Xử lý tín
+hiệu số. Triển khai trên Desktop (Python) và Mobile (Flutter), dùng chung
+một thuật toán cốt lõi (Goertzel).
 
-## Cau truc thu muc
+## Cấu trúc thư mục
 
 ```
 .
-├── core/           # dac ta thuat toan DTMF + Goertzel (SPEC.md)
-├── desktop/        # dtmf_core.py (da chay duoc), dtmf_app.py, evaluate.py
+├── core/           # đặc tả thuật toán DTMF + Goertzel (SPEC.md)
+├── desktop/        # dtmf_core.py (đã chạy được), dtmf_app.py, evaluate.py
 ├── mobile/         # Flutter app (skeleton, xem mobile/README.md)
-├── experiments/    # sinh du lieu test, do SNR/accuracy, bieu do
-└── docs/           # dan y bao cao/slide (OUTLINE.md)
+├── experiments/    # sinh dữ liệu test, đo SNR/accuracy, biểu đồ
+└── docs/           # dàn ý báo cáo/slide (OUTLINE.md)
 ```
 
-## Bat dau nhanh
+## Bắt đầu nhanh
 
-### Desktop (core DSP — da chay duoc ngay)
+### Desktop (core DSP — đã chạy được ngay)
 
 ```bash
 pip install -r desktop/requirements.txt
 python3 desktop/dtmf_core.py
-# Output: encode roi decode lai chuoi demo "1234A*#", in ra ket qua khop
+# Output: encode rồi decode lại chuỗi demo "1234A*#", in ra kết quả khớp
 ```
 
-Cac phan con lai cua desktop (`dtmf_app.py` — GUI, `evaluate.py` — do do
-chinh xac) la stub co TODO chi tiet, xem trong tung file.
+Các phần còn lại của desktop (`dtmf_app.py` — GUI, `evaluate.py` — đo độ
+chính xác) là stub có TODO chi tiết, xem trong từng file.
 
 ### Mobile (Flutter — skeleton)
 
-Xem huong dan chi tiet tai [`mobile/README.md`](mobile/README.md) (bao gom
-lenh `flutter create .` va danh sach package can dung).
+Xem hướng dẫn chi tiết tại [`mobile/README.md`](mobile/README.md) (bao gồm
+lệnh `flutter create .` và danh sách package cần dùng).
 
-### Thuat toan & ly thuyet
+### Thuật toán & lý thuyết
 
-Doc [`core/SPEC.md`](core/SPEC.md) de hieu ro DTMF, bang tan so, va vi sao
-dung Goertzel thay vi FFT toan dai.
+Đọc [`core/SPEC.md`](core/SPEC.md) để hiểu rõ DTMF, bảng tần số, và vì sao
+dùng Goertzel thay vì FFT toàn dải.
 
-### Thuc nghiem & bao cao
+### Thực nghiệm & báo cáo
 
-- [`experiments/README.md`](experiments/README.md) — sinh du lieu test, do
+- [`experiments/README.md`](experiments/README.md) — sinh dữ liệu test, đo
   accuracy theo SNR.
-- [`docs/OUTLINE.md`](docs/OUTLINE.md) — dan y bao cao/slide nhom.
+- [`docs/OUTLINE.md`](docs/OUTLINE.md) — dàn ý báo cáo/slide nhóm.
 
-## Phan cong goi y
+## Phân công gợi ý
 
-| Phan | Thu muc | Trang thai |
+| Phần | Thư mục | Trạng thái |
 |---|---|---|
-| Thuat toan cot loi (Goertzel encode/decode) | `desktop/dtmf_core.py` | Da hoan thanh, dung chung |
-| Desktop GUI | `desktop/dtmf_app.py` | Stub — can chon Tkinter/PyQt |
-| Danh gia do chinh xac | `desktop/evaluate.py` | Stub |
-| Mobile app | `mobile/` | Stub — can `flutter create` + port thuat toan |
-| Sinh du lieu thu nghiem | `experiments/generate_signals.py` | Stub |
-| Bao cao/slide | `docs/` | Dan y san sang, noi dung can dien |
+| Thuật toán cốt lõi (Goertzel encode/decode) | `desktop/dtmf_core.py` | Đã hoàn thành, dùng chung |
+| Desktop GUI | `desktop/dtmf_app.py` | Stub — cần chọn Tkinter/PyQt |
+| Đánh giá độ chính xác | `desktop/evaluate.py` | Stub |
+| Mobile app | `mobile/` | Stub — cần `flutter create` + port thuật toán |
+| Sinh dữ liệu thử nghiệm | `experiments/generate_signals.py` | Stub |
+| Báo cáo/slide | `docs/` | Dàn ý sẵn sàng, nội dung cần điền |
