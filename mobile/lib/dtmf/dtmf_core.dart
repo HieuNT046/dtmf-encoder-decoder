@@ -4,7 +4,7 @@
 /// desktop/dtmf_core.py, de dam bao hai ben tuong thich (vd file WAV encode
 /// tren desktop phai decode dung tren mobile va nguoc lai). Xem cong thuc
 /// Goertzel va thuat toan decode day du tai ../../../core/SPEC.md.
-library dtmf_core;
+library;
 
 import 'dart:math';
 
@@ -34,7 +34,7 @@ final Map<String, List<int>> charToFreqs = {
     for (int c = 0; c < 4; c++) keypad[r][c]: [rowFreqs[r], colFreqs[c]],
 };
 
-/// Sinh tin hieu DTMF (List<double>, gia tri trong [-1, 1]) cho chuoi [digits].
+/// Sinh tin hieu DTMF (`List<double>`, gia tri trong [-1, 1]) cho chuoi [digits].
 /// Cung cong thuc desktop/dtmf_core.py::encode():
 /// sin(2*pi*fRow*t) + sin(2*pi*fCol*t), roi chuan hoa ve max=1.
 List<double> encode(
