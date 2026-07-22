@@ -1,7 +1,7 @@
 import 'dart:io';
 
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:path_provider/path_provider.dart';
 
 import '../audio/audio_service.dart';
 import '../dtmf/dtmf_core.dart';
@@ -53,19 +53,45 @@ class _DecodeScreenState extends State<DecodeScreen> {
     }
   }
 
+  /// Liet ke cac file .wav trong thu muc Documents cua app, cho chon 1 file de
+  /// decode. File co the do man hinh Encode luu ra, hoac `adb push` tu desktop:
+  ///   adb push signal.wav /data/data/com.example.dtmf_mobile/app_flutter/
   Future<void> _pickWavFile() async {
-    final res = await FilePicker.pickFiles(
-      type: FileType.custom,
-      allowedExtensions: ['wav'],
-      withData: true,
+    final dir = await getApplicationDocumentsDirectory();
+    final wavs = dir
+        .listSync()
+        .whereType<File>()
+        .where((f) => f.path.toLowerCase().endsWith('.wav'))
+        .toList()
+      ..sort((a, b) => a.path.compareTo(b.path));
+
+    if (!mounted) return;
+    if (wavs.isEmpty) {
+      setState(() => _info =
+          'Chua co file .wav nao trong ${dir.path}.\n'
+          'Hay luu tu man hinh Encode, hoac adb push file WAV vao thu muc do.');
+      return;
+    }
+
+    final chosen = await showDialog<File>(
+      context: context,
+      builder: (ctx) => SimpleDialog(
+        title: const Text('Chon file WAV'),
+        children: [
+          for (final f in wavs)
+            SimpleDialogOption(
+              onPressed: () => Navigator.pop(ctx, f),
+              child: Text(f.path.split(Platform.pathSeparator).last),
+            ),
+        ],
+      ),
     );
-    if (res == null || res.files.isEmpty) return;
+    if (chosen == null) return;
+
     setState(() => _busy = true);
     try {
-      final file = res.files.first;
-      final bytes = file.bytes ?? await File(file.path!).readAsBytes();
-      final samples = wavToSamples(bytes);
-      _decodeSamples(samples, source: 'file ${file.name}');
+      final samples = wavToSamples(await chosen.readAsBytes());
+      _decodeSamples(samples, source: 'file ${chosen.path.split(Platform.pathSeparator).last}');
     } on FormatException catch (e) {
       setState(() => _info = 'Loi doc WAV: ${e.message}');
     } finally {

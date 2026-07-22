@@ -50,8 +50,15 @@ test/
 |---|---|
 | Ghi am PCM16 tho tu micro | `record` |
 | Phat am thanh (tone da encode) | `audioplayers` |
-| Chon file WAV | `file_picker` |
-| Luu file WAV | `path_provider` |
+| Luu / doc file WAV (thu muc Documents cua app) | `path_provider` |
+
+> Man hinh Decode chon file WAV bang cach liet ke cac file `.wav` trong thu muc
+> Documents cua app (khong dung `file_picker` — plugin nay chua tuong thich
+> Flutter moi). De nap WAV tu desktop vao emulator/thiet bi:
+>
+> ```bash
+> adb push signal.wav /data/data/com.example.dtmf_mobile/app_flutter/
+> ```
 
 ## Quyen
 
