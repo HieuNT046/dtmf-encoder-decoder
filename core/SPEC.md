@@ -84,3 +84,53 @@ decode(samples, sample_rate=8000, frame_duration=0.05) -> digits: str
 
 Xem cài đặt tham chiếu (Python) tại [`desktop/dtmf_core.py`](../desktop/dtmf_core.py)
 và stub cần port sang Dart tại [`mobile/lib/dtmf/dtmf_core.dart`](../mobile/lib/dtmf/dtmf_core.dart).
+
+## 6. Lọc nhiễu — bộ lọc dải thông (bandpass) trước khi decode
+
+Goertzel vốn đã chọn tần rất hẹp, nhưng khi có nhiễu mạnh **nằm trong hoặc gần
+dải DTMF** (giọng nói, nhạc, ù điện) năng lượng ngoài dải vẫn có thể làm sai
+ước lượng biên độ. Thêm một bộ lọc dải thông trước bước chia frame giúp loại
+phần năng lượng ngoài dải **697–1633 Hz**.
+
+Dải chọn (có biên an toàn): **highpass tại 650 Hz** rồi **lowpass tại 1700 Hz**,
+nối tiếp nhau. Mỗi bộ là một **biquad RBJ** ("Audio EQ Cookbook"), bậc 2, dùng
+`Q = 1/√2 ≈ 0.7071` (đáp ứng Butterworth, phẳng trong dải thông).
+
+### Hệ số biquad (tính từ tần số cắt `fc`, sample rate `fs`)
+
+```
+w0    = 2π·fc / fs
+cosW0 = cos(w0),  sinW0 = sin(w0)
+alpha = sinW0 / (2·Q)
+
+a0 = 1 + alpha
+a1 = -2·cosW0
+a2 = 1 - alpha
+
+# Lowpass:
+b0 = (1 - cosW0)/2 ,  b1 = 1 - cosW0 ,      b2 = (1 - cosW0)/2
+# Highpass:
+b0 = (1 + cosW0)/2 ,  b1 = -(1 + cosW0) ,   b2 = (1 + cosW0)/2
+```
+
+Chuẩn hoá tất cả hệ số về `a0 = 1` (chia mọi hệ số cho `a0`).
+
+### Phương trình sai phân (Direct Form I) — áp cho từng mẫu
+
+```
+y[n] = b0·x[n] + b1·x[n-1] + b2·x[n-2] - a1·y[n-1] - a2·y[n-2]
+```
+
+Áp highpass (fc = 650 Hz) lên tín hiệu gốc, rồi áp lowpass (fc = 1700 Hz) lên
+kết quả. Chuỗi ra là tín hiệu đã lọc, đưa vào bước chia frame + Goertzel như cũ.
+
+Chữ ký hàm dùng chung:
+
+```
+bandpass_filter(samples, sample_rate=8000, low_cut=650, high_cut=1700) -> samples
+decode(samples, sample_rate=8000, frame_duration=0.05, filter=False) -> digits
+```
+
+`decode(..., filter=True)` = chạy `bandpass_filter` trước rồi decode. Cờ này cho
+phép demo A/B "chưa lọc vs đã lọc" trên cùng một bản ghi (xem
+[`../docs/DEMO.md`](../docs/DEMO.md) phần 3–4).
