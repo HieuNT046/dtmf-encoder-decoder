@@ -25,8 +25,18 @@ python3 desktop/dtmf_core.py
 # Output: encode rồi decode lại chuỗi demo "1234A*#", in ra kết quả khớp
 ```
 
-Các phần còn lại của desktop (`dtmf_app.py` — GUI, `evaluate.py` — đo độ
-chính xác) là stub có TODO chi tiết, xem trong từng file.
+### Desktop GUI (Tkinter)
+
+```bash
+pip install -r desktop/requirements.txt
+python3 desktop/dtmf_app.py
+```
+
+Ứng dụng gồm 3 chức năng: **Encode** (nhập chuỗi → phát âm / lưu WAV),
+**Decode** (chọn file WAV → giải mã), **Ghi âm** (thu từ micro → giải mã).
+
+Phần `evaluate.py` (đo độ chính xác theo SNR) vẫn là stub có TODO chi tiết,
+xem trong file.
 
 ### Mobile (Flutter — skeleton)
 
