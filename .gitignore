@@ -52,3 +52,7 @@ app.*.map.json
 mobile/android/app/debug
 mobile/android/app/profile
 mobile/android/app/release
+mobile/.flutter-plugins*
+
+# Huong dan rieng cho Claude Code (khong commit)
+CLAUDE.md
