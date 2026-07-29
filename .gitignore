@@ -11,3 +11,6 @@ experiments/plots/
 mobile/.dart_tool/
 mobile/build/
 mobile/.flutter-plugins*
+
+# Huong dan rieng cho Claude Code (khong commit)
+CLAUDE.md
