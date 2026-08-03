@@ -9,13 +9,25 @@ Ba nhom chuc nang:
 Chay: python desktop/dtmf_app.py  (can: pip install -r desktop/requirements.txt)
 """
 
+import math
+import queue
+import threading
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
 import numpy as np
 from scipy.io import wavfile
 
-from dtmf_core import encode, decode, SAMPLE_RATE
+from dtmf_core import encode, decode, FRAME_DURATION, SAMPLE_RATE
+
+# Peak toi thieu de coi nhu mic co thu duoc thu gi do. Duoi muc nay thi
+# normalize() chi khuech dai on nen len max=1 va decode chac chan vo nghia.
+MIN_RECORD_PEAK = 0.02
+
+# Ban ghi ngan hon vai frame thi decode() chac chan tra ve rong (vong lap frame
+# khong chay lan nao) -> chan ngay tu o nhap thay vi de nguoi dung tuong mic hong.
+MIN_RECORD_SECS = 10 * FRAME_DURATION
+MAX_RECORD_SECS = 60.0
 
 
 # ---------------------------------------------------------------------------
@@ -166,8 +178,12 @@ class DtmfApp(tk.Tk):
         ttk.Entry(frame, textvariable=self.record_secs, width=6).grid(
             row=0, column=1, sticky="w", padx=6, pady=(6, 0))
 
-        ttk.Button(frame, text="Ghi am", command=self.on_record).grid(
-            row=1, column=0, padx=6, pady=6, sticky="w")
+        self.record_btn = ttk.Button(frame, text="Ghi am", command=self.on_record)
+        self.record_btn.grid(row=1, column=0, padx=6, pady=6, sticky="w")
+
+        self.record_status = tk.StringVar(value="")
+        ttk.Label(frame, textvariable=self.record_status).grid(
+            row=1, column=1, sticky="w", padx=6, pady=6)
 
         self.record_result = tk.StringVar(value="(chua co ket qua)")
         ttk.Label(frame, text="Ket qua:").grid(row=2, column=0, sticky="w", padx=6)
@@ -178,22 +194,95 @@ class DtmfApp(tk.Tk):
     def on_record(self):
         try:
             secs = float(self.record_secs.get())
-            if secs <= 0:
-                raise ValueError
         except ValueError:
-            messagebox.showerror("Sai gia tri", "Thoi luong phai la so giay > 0.")
+            messagebox.showerror(
+                "Sai gia tri",
+                "Thoi luong phai la mot so giay (dung dau cham thap phan).")
             return
+
+        # nan/inf lot qua moi phep so sanh, phai loai truoc khi kiem tra khoang
+        if not math.isfinite(secs):
+            messagebox.showerror("Sai gia tri", "Thoi luong phai la so huu han.")
+            return
+
+        if not MIN_RECORD_SECS <= secs <= MAX_RECORD_SECS:
+            ly_do = (f"Ngan hon {MIN_RECORD_SECS:g}s thi khong du frame de giai ma."
+                     if secs < MIN_RECORD_SECS
+                     else f"Dai hon {MAX_RECORD_SECS:g}s la qua muc can thiet.")
+            messagebox.showerror(
+                "Ngoai khoang cho phep",
+                f"Thoi luong phai tu {MIN_RECORD_SECS:g} den {MAX_RECORD_SECS:g} giay.\n"
+                + ly_do)
+            return
+
+        self.record_btn.state(["disabled"])
+        self.record_result.set("")
+        self._record_queue = queue.Queue()
+        threading.Thread(target=self._record_worker, args=(secs,),
+                         daemon=True).start()
+        self._poll_record(secs)
+
+    def _record_worker(self, secs):
+        """sd.rec/sd.wait chan lau nen phai chay ngoai mainloop (GUI khong dong bang).
+
+        Chay o thread phu nen tuyet doi khong duoc dung widget/after() o day —
+        Tkinter chi an toan tren main thread; ket qua tra ve qua Queue.
+        """
         try:
             import sounddevice as sd
             recording = sd.rec(int(secs * SAMPLE_RATE),
                                samplerate=SAMPLE_RATE, channels=1)
             sd.wait()
-            samples = normalize(recording.flatten())
-            digits = decode(samples, sample_rate=SAMPLE_RATE)
-        except Exception as e:  # noqa: BLE001
-            messagebox.showerror("Loi ghi am", str(e))
+            result = recording.flatten()
+        except Exception as e:  # noqa: BLE001 - hien loi ra UI, khong crash
+            result = e
+        self._record_queue.put(result)
+
+    def _poll_record(self, remaining):
+        """Chay tren UI thread: dem nguoc va cho ket qua tu worker."""
+        try:
+            result = self._record_queue.get_nowait()
+        except queue.Empty:
+            self.record_status.set(
+                f"Dang ghi... {remaining:.0f}s" if remaining > 0
+                else "Dang giai ma...")
+            self.after(200, self._poll_record, max(0.0, remaining - 0.2))
             return
-        self.record_result.set(digits or "(khong nhan duoc ky tu)")
+        self._on_record_done(result)
+
+    def _on_record_done(self, result):
+        """Chay tren UI thread: phan loai that bai roi moi decode."""
+        self.record_btn.state(["!disabled"])
+        self.record_status.set("")
+
+        if isinstance(result, Exception):
+            messagebox.showerror("Loi ghi am", str(result))
+            self.record_result.set("(loi ghi am)")
+            return
+
+        # sd.rec cap phat buffer chua khoi tao; stream bi ngat giua chung se
+        # de lai NaN, ma NaN lan qua normalize() -> decode ra rong khong ro ly do.
+        if np.isnan(result).any():
+            messagebox.showerror(
+                "Ban ghi bi ngat",
+                "Stream ghi am bi ngat giua chung. Khong phat am trong luc "
+                "dang ghi (sd.play va sd.rec dung chung mot stream).")
+            self.record_result.set("(ban ghi bi ngat)")
+            return
+
+        peak = float(np.max(np.abs(result))) if len(result) else 0.0
+        if peak < MIN_RECORD_PEAK:
+            messagebox.showwarning(
+                "Khong thu duoc tin hieu",
+                f"Peak ban ghi = {peak:.3f} (nguong {MIN_RECORD_PEAK}).\n"
+                "Mic co the dang tat/cam, hoac nguon phat qua nho.")
+            self.record_result.set(f"(mic khong thu duoc gi, peak={peak:.3f})")
+            return
+
+        digits = decode(normalize(result), sample_rate=SAMPLE_RATE)
+        self.record_result.set(
+            f"{digits}   [peak={peak:.3f}]" if digits
+            else f"(khong nhan duoc ky tu, peak={peak:.3f})")
 
 
 def main():
