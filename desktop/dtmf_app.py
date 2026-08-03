@@ -1,4 +1,5 @@
 """Desktop GUI (Tkinter) cho DTMF encode/decode.
+"""Desktop GUI (Tkinter) cho DTMF encode/decode.
 
 Chi chua GUI + I/O; moi xu ly tin hieu goi tu dtmf_core (encode/decode).
 Ba nhom chuc nang:
